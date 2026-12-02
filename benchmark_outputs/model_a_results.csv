@@ -1,0 +1,2 @@
+Timestamp,Model,Expected Student,Lighting,Angle,Recognize Every N,Evaluated Frames,Correct Frames,Accuracy (%),False Positives,False Negatives,Average FPS
+2026-12-02 10:42:55,Model A (Facenet512 + yunet),Shahizz,normal,frontal,8,13,13,100.0,0,0,41.51
