@@ -1,1 +1,13 @@
 .venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.log
+
+# Keep personal face images local; retain each member folder's .gitkeep.
+known_faces/**/*.jpg
+known_faces/**/*.jpeg
+known_faces/**/*.png
+known_faces/**/*.bmp
+known_faces/**/*.webp
