@@ -12,8 +12,11 @@ from deepface.modules.exceptions import FaceNotDetected
 
 os.environ.setdefault("yunet_score_threshold", "0.7")
 
-KNOWN_FACES_DIR = Path("known_faces")
-CSV_FILE = Path("attendance_log.csv")
+MODEL_A_DIR = Path(__file__).resolve().parent
+REPOSITORY_DIR = MODEL_A_DIR.parent
+OUTPUT_DIR = MODEL_A_DIR / "outputs"
+KNOWN_FACES_DIR = REPOSITORY_DIR / "known_faces"
+CSV_FILE = OUTPUT_DIR / "attendance.csv"
 MODEL_NAME = "Facenet512"
 DETECTOR_BACKEND = "yunet"
 DISTANCE_THRESHOLD = 0.30
@@ -95,6 +98,7 @@ def log_attendance(name):
     if now - last_logged_time.get(name, 0) < COOLDOWN_SECONDS:
         return
 
+    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
     file_exists = CSV_FILE.is_file() and CSV_FILE.stat().st_size > 0
     with CSV_FILE.open("a", newline="", encoding="utf-8") as csv_file:
         writer = csv.writer(csv_file)

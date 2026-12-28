@@ -12,15 +12,16 @@ from attendance_model_a import (
     DETECTOR_BACKEND,
     DISTANCE_THRESHOLD,
     KNOWN_FACES_DIR,
+    MODEL_A_DIR,
     MODEL_NAME,
     draw_label,
     load_known_embeddings,
     recognize_face,
 )
 
-OUTPUT_DIR = "benchmark_outputs"
-SAMPLES_DIR = os.path.join(OUTPUT_DIR, "samples")
-RESULTS_CSV = os.path.join(OUTPUT_DIR, "model_a_results.csv")
+OUTPUT_DIR = MODEL_A_DIR / "outputs" / "benchmark"
+SAMPLES_DIR = OUTPUT_DIR / "samples"
+RESULTS_CSV = OUTPUT_DIR / "model_a_results.csv"
 RESULT_FIELDS = [
     "Timestamp",
     "Model",

@@ -5,6 +5,12 @@ __pycache__/
 .pytest_cache/
 *.log
 
+# Model-specific runtime data and generated reports.
+Model A/outputs/
+Model B/data/
+Model B/outputs/attendance.csv
+Model B/outputs/benchmark/
+
 # Keep personal face images local; retain each member folder's .gitkeep.
 known_faces/**/*.jpg
 known_faces/**/*.jpeg

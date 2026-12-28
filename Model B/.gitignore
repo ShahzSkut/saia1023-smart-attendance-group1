@@ -1,8 +1,0 @@
-.venv/
-__pycache__/
-*.pyc
-
-# face photos of real people: do not publish
-attendance/dataset/
-attendance/dataset_faces/
-attendance/test/
