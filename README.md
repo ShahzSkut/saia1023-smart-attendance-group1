@@ -141,7 +141,7 @@ Press `Esc` to stop. New attendance is saved to
 The bundled model loads, but a local spot check recognized only 3 of the 10
 available `Muaz` and `Shahizz` reference photos. This is not a held-out
 accuracy test; verify recognition with each intended participant and retrain
-before relying on it. Its labels are `Farhan`, `Joey`, `Massafiya`, `Muaz`,
+before relying on it. Its labels are `Adib`, `Chee`, `Massafiya`, `Muaz`,
 and `Shahizz`. Reference photos for `Adib`, `Chee`, and `Massafiya` are
 currently absent.
 
