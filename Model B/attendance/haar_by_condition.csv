@@ -1,5 +1,5 @@
 condition,images,detection,accuracy
-backlit,19,1.0,0.842
+backlit,19,0.947,0.842
 dim,16,1.0,0.812
-normal,19,1.0,0.842
-side,16,0.875,0.688
+normal,19,0.947,0.842
+side,16,0.688,0.625

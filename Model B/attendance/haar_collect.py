@@ -1,7 +1,8 @@
 # haar_collect.py
-# Usage: python haar_collect.py Muaz [condition]
-# e.g.   python haar_collect.py Muaz dim
+# Usage: python haar_collect.py <Name> [condition]   e.g. python haar_collect.py Muaz dim
 import cv2, os, sys, time
+
+SCALE, NEIGHBORS, MIN_FACE = 1.2, 5, 80
 
 if len(sys.argv) < 2:
     sys.exit("Usage: python haar_collect.py <Name> [condition]")
@@ -19,9 +20,10 @@ TARGET, saved = 50, 0
 
 while saved < TARGET:
     ret, frame = cap.read()
-    if not ret: break
+    if not ret:
+        break
     gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
-    faces = face_cascade.detectMultiScale(gray, 1.2, 5, minSize=(80, 80))
+    faces = face_cascade.detectMultiScale(gray, SCALE, NEIGHBORS, minSize=(MIN_FACE, MIN_FACE))
     if len(faces) > 0:
         x, y, w, h = max(faces, key=lambda b: b[2] * b[3])   # biggest face only
         stamp = int(time.time() * 1000)
@@ -35,7 +37,9 @@ while saved < TARGET:
     cv2.putText(frame, f"{name} [{cond}] {saved}/{TARGET}", (10, 30),
                 cv2.FONT_HERSHEY_SIMPLEX, 0.8, (255, 255, 0), 2)
     cv2.imshow("Collecting (Esc to stop)", frame)
-    if cv2.waitKey(150) == 27: break
+    if cv2.waitKey(150) == 27:
+        break
 
-cap.release(); cv2.destroyAllWindows()
+cap.release()
+cv2.destroyAllWindows()
 print("Saved", saved, "images for", name, "-", cond)
