@@ -1,8 +1,110 @@
-# SAIA 1023: Smart Attendance System (Group A)
+# SAIA 1023 Smart Attendance System
 
-An automated classroom attendance system built with Python, OpenCV, and DeepFace face recognition. Model A detects and recognizes group members in real time via webcam, displays labeled bounding boxes, and logs attendance to a CSV file.
+A classroom attendance project comparing two webcam face-recognition
+approaches:
 
-## Group Members
+- **Model A:** DeepFace embeddings with OpenCV detection.
+- **Model B:** OpenCV Haar Cascade detection with LBPH recognition.
+
+## Repository layout
+
+```text
+├── known_faces/                  # shared local reference photos (not published)
+├── sample_outputs/               # example attendance CSV
+├── Model A/
+│   ├── attendance_model_a.py
+│   ├── benchmark_model_a.py
+│   ├── requirements.txt
+│   └── outputs/archive/           # original tracked Model A CSV reports
+└── Model B/
+    ├── attendance/                # collection, preparation, train, demo, benchmark
+    ├── models/                    # bundled LBPH model and label map
+    ├── outputs/archive/           # reports retained from the original run
+    └── requirements.txt
+```
+
+Each model has its own dependencies and generated output. `known_faces/` is
+shared; keep real face images local and do not commit them.
+
+## Model A setup and demo
+
+Use Python 3.12 and a dedicated environment:
+
+```powershell
+py -3.12 -m venv "Model A\.venv"
+& "Model A\.venv\Scripts\Activate.ps1"
+python -m pip install --upgrade pip
+python -m pip install -r "Model A\requirements.txt"
+```
+
+Place reference photos in `known_faces/<Student_Name>/`, then run:
+
+```powershell
+python "Model A\attendance_model_a.py"
+```
+
+Press `q` to stop. New attendance is appended to
+`Model A/outputs/attendance.csv`.
+
+Run the Model A webcam benchmark with
+`python "Model A\benchmark_model_a.py"`. Its expected student, lighting,
+angle, frame limit, and recognition stride are configured at the bottom of
+that script. Results and sample images are saved under
+`Model A/outputs/benchmark/`.
+
+## Model B setup and demo
+
+Model B needs OpenCV contrib for LBPH. Keep its environment separate from
+Model A's:
+
+```powershell
+py -3.12 -m venv "Model B\.venv"
+& "Model B\.venv\Scripts\Activate.ps1"
+python -m pip install --upgrade pip
+python -m pip install -r "Model B\requirements.txt"
+python "Model B\attendance\haar_attendance.py"
+```
+
+Press `Esc` to stop. New attendance is saved to
+`Model B/outputs/attendance.csv`.
+
+The bundled model loads, but a local spot check recognized only 3 of the 10
+available `Muaz` and `Shahizz` reference photos. This is not a held-out
+accuracy test; verify recognition with each intended participant and retrain
+before relying on it. Its labels are `Farhan`, `Joey`, `Massafiya`, `Muaz`,
+and `Shahizz`. Reference photos for `Adib`, `Chee`, and `Massafiya` are
+currently absent.
+
+### Train a fresh Model B model
+
+Put each participant's reference photos in `known_faces/<Student_Name>/`.
+From the repository root, with the Model B environment active, run:
+
+```powershell
+python "Model B\attendance\haar_prepare.py"
+python "Model B\attendance\haar_train.py"
+```
+
+Prepared crops are stored in the ignored `Model B/data/dataset_faces/`;
+the trained model and label map replace the files under `Model B/models/`.
+Alternatively, collect webcam training/test frames with
+`python "Model B\attendance\haar_collect.py" Muaz normal`. One out of every
+five frames (10 of the default 50) is saved as a labeled test image.
+
+### Benchmark Model B
+
+Benchmark test photos are not included. Collect or add labeled images under
+`Model B/data/test/<Student_Name>/`, then run:
+
+```powershell
+python "Model B\attendance\benchmark.py"
+```
+
+CSV summaries and the condition chart are written to the ignored
+`Model B/outputs/benchmark/`. Live recognition and the benchmark share the
+threshold in `Model B/attendance/haar_config.py`.
+
+## Group members
 
 1. Muhammad Shahizz Ifwat Bin Shahrizal
 2. Massafiya binti Khalid
@@ -10,80 +112,9 @@ An automated classroom attendance system built with Python, OpenCV, and DeepFace
 4. Muhammad Adib Farhan bin Ahmad Kusairi
 5. Muaz Hilman bin Sudin
 
-## Features
+## Privacy and generated files
 
-- Real-time webcam face detection and recognition using OpenCV and DeepFace/Facenet512
-- On-screen bounding boxes with student names and recognition distance
-- Attendance logging to `attendance_log.csv`, with a duplicate-entry cooldown
-- Model A benchmarking across lighting, angle, and recognition-stride conditions
-
-## Project Structure
-
-```text
-saia1023-smart-attendance-group1/
-├── known_faces/
-│   ├── Shahizz/
-│   ├── Massafiya/
-│   ├── Chee/
-│   ├── Adib/
-│   └── Muaz/
-├── sample_outputs/
-│   └── sample_attendance.csv
-├── attendance_model_a.py
-├── benchmark_model_a.py
-├── requirements.txt
-├── .gitignore
-└── README.md
-```
-
-`model_b_baseline.py` is not present yet; the current benchmark covers Model A only.
-
-## Setup & Installation
-
-1. Create and activate a virtual environment:
-
-   ```bash
-   python -m venv .venv
-   ```
-
-   Windows PowerShell:
-
-   ```powershell
-   .venv\Scripts\Activate.ps1
-   ```
-
-   macOS/Linux:
-
-   ```bash
-   source .venv/bin/activate
-   ```
-
-2. Install dependencies:
-
-   ```bash
-   pip install -r requirements.txt
-   ```
-
-   The webcam display requires the GUI-enabled `opencv-python` package, not `opencv-python-headless`.
-
-3. Add clear reference photos to `known_faces/<Student_Name>/`. Member names must match the directory names.
-
-## Usage
-
-Run the primary attendance system:
-
-```bash
-python attendance_model_a.py
-```
-
-Press `q` to stop the webcam feed. Attendance records are appended to `attendance_log.csv`.
-
-Run the Model A benchmark:
-
-```bash
-python benchmark_model_a.py
-```
-
-Edit the `run_benchmark` arguments at the bottom of `benchmark_model_a.py` to choose the expected student, lighting, angle, frame limit, and recognition stride. Press `s` to save a sample frame or `q` to stop early. Results are appended to `benchmark_outputs/model_a_results.csv`; annotated images are saved in `benchmark_outputs/samples/`.
-
-`sample_outputs/sample_attendance.csv` is an example submission CSV. `.venv/`, Python bytecode/cache directories, and local `*.log` files are excluded by `.gitignore`.
+The root `.gitignore` is the single source of ignore rules for the repository.
+It excludes virtual environments, local reference/training/test photos, and
+new runtime attendance and benchmark output. The original tracked CSV reports
+are preserved under each model's `outputs/archive/`.
