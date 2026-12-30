@@ -11,6 +11,11 @@ Model B/data/
 Model B/outputs/attendance.csv
 Model B/outputs/benchmark/
 
+# Model B: face photos of group members stay local (privacy).
+Model B/attendance/dataset/
+Model B/attendance/dataset_faces/
+Model B/attendance/test/
+
 # Keep personal face images local; retain each member folder's .gitkeep.
 known_faces/**/*.jpg
 known_faces/**/*.jpeg
