@@ -1,4 +1,6 @@
 # haar_attendance.py - live attendance (Haar Cascade detection + LBPH recognition)
+# A name is logged only after it is recognised on several frames in a row, and only
+# when the best match clearly beats the next closest person (otherwise "Unknown").
 import csv
 import sys
 import time
@@ -10,11 +12,15 @@ from haar_config import (
     ATTENDANCE_CSV,
     DETECT_NEIGHBORS,
     DETECT_SCALE,
+    FACE_CONFIRM_FRAMES,
     FACE_SIZE,
     MIN_FACE_SIZE,
+    MIN_MARGIN,
     RECOGNITION_THRESHOLD,
+    identify,
     load_face_cascade,
     load_trained_recognizer,
+    rank_labels,
 )
 
 CSV_HEADER = ["Student Name", "Date", "Time of Detection"]
@@ -31,6 +37,15 @@ def log_attendance(name):
         writer.writerow([name, now.strftime("%Y-%m-%d"), now.strftime("%H:%M:%S")])
 
 
+def update_streaks(streaks, seen):
+    """Count consecutive frames per name; a name missing from this frame restarts at 0."""
+    for name in list(streaks):
+        if name not in seen:
+            streaks[name] = 0
+    for name in seen:
+        streaks[name] = streaks.get(name, 0) + 1
+
+
 def main():
     cascade = load_face_cascade()
     recognizer, labels = load_trained_recognizer()
@@ -40,10 +55,12 @@ def main():
         print("Error: Could not open webcam.", file=sys.stderr)
         return 1
 
-    logged = set()  # one entry per person per session
+    logged = set()   # one entry per person per session
+    streaks = {}     # consecutive frames each name has been recognised
     previous = time.time()
     fps = 0.0
-    print(f"Starting Model B attendance (threshold {RECOGNITION_THRESHOLD}). Press Esc to quit.")
+    print(f"Starting Model B attendance (distance < {RECOGNITION_THRESHOLD}, margin >= {MIN_MARGIN}, "
+          f"{FACE_CONFIRM_FRAMES} frames to confirm). Press Esc to quit.")
 
     try:
         while True:
@@ -56,16 +73,26 @@ def main():
             faces = cascade.detectMultiScale(
                 gray, DETECT_SCALE, DETECT_NEIGHBORS, minSize=(MIN_FACE_SIZE, MIN_FACE_SIZE)
             )
+            seen = set()
+            detections = []
             for (x, y, w, h) in faces:
                 roi = cv2.resize(gray[y:y + h, x:x + w], FACE_SIZE)
-                idx, dist = recognizer.predict(roi)
-                name = labels[idx] if dist < RECOGNITION_THRESHOLD else "Unknown"
+                name, dist, _margin = identify(rank_labels(recognizer, roi), labels)
+                detections.append((x, y, w, h, name, dist))
+                if name != "Unknown":
+                    seen.add(name)
+            update_streaks(streaks, seen)
+
+            for (x, y, w, h, name, dist) in detections:
                 known = name != "Unknown"
                 color = (0, 255, 0) if known else (0, 0, 255)
-                cv2.rectangle(frame, (x, y), (x + w, y + h), color, 2)
-                cv2.putText(frame, f"{name} ({dist:.0f})", (x, max(y - 10, 20)),
-                            cv2.FONT_HERSHEY_SIMPLEX, 0.7, color, 2)
+                text = f"{name} ({dist:.0f})"
                 if known and name not in logged:
+                    text += f" {min(streaks[name], FACE_CONFIRM_FRAMES)}/{FACE_CONFIRM_FRAMES}"
+                cv2.rectangle(frame, (x, y), (x + w, y + h), color, 2)
+                cv2.putText(frame, text, (x, max(y - 10, 20)),
+                            cv2.FONT_HERSHEY_SIMPLEX, 0.7, color, 2)
+                if known and name not in logged and streaks[name] >= FACE_CONFIRM_FRAMES:
                     log_attendance(name)
                     logged.add(name)
 

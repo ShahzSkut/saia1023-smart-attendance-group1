@@ -26,6 +26,9 @@ MIN_FACE_SIZE = 80                    # smallest face (pixels) accepted in live/
 PREPARE_SCALE = 1.1                   # looser detector for still reference photos
 PREPARE_MIN_FACE_SIZE = 60
 MAX_IMAGE_SIDE = 800                  # large photos are shrunk to this before detection
+FACE_CONFIRM_FRAMES = 3               # live: same name on this many frames in a row before logging
+MIN_MARGIN = 10                       # live: best match must beat the next person by this distance
+CROP_MAX_SIDE = 300                   # training images up to this size are treated as ready-made crops
 
 IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".png", ".bmp", ".webp"}
 
@@ -82,3 +85,23 @@ def shrink(image):
 
 def largest_face(faces):
     return max(faces, key=lambda box: box[2] * box[3])
+
+
+def rank_labels(recognizer, roi):
+    """Best LBPH distance for every person, closest first: [(label, distance), ...]."""
+    collector = cv2.face.StandardCollector_create()
+    recognizer.predict_collect(roi, collector)
+    best = {}
+    for label, distance in collector.getResults(sorted=True):
+        if label not in best or distance < best[label]:
+            best[label] = distance
+    return sorted(best.items(), key=lambda item: item[1])
+
+
+def identify(ranked, labels):
+    """Return (name, distance, margin). 'Unknown' if too far away or too close to call."""
+    label, distance = ranked[0]
+    margin = ranked[1][1] - distance if len(ranked) > 1 else float("inf")
+    if distance < RECOGNITION_THRESHOLD and margin >= MIN_MARGIN:
+        return labels[label], distance, margin
+    return "Unknown", distance, margin
